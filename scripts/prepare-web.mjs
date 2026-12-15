@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 const root = path.resolve("dist");
 async function files(dir) {
@@ -12,10 +12,16 @@ async function files(dir) {
   return result;
 }
 const html = await readFile(path.join(root, "index.html"), "utf8");
+await copyFile("assets/brand-mark.png", path.join(root, "icon-192.png"));
 await writeFile(
   path.join(root, "index.html"),
   html
     .replace('<html lang="en">', '<html lang="hi">')
+    .replace(
+      '<link rel="icon" href="/favicon.ico" />',
+      '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />' +
+        '<link rel="apple-touch-icon" href="/icon-192.png" />',
+    )
     .replace(
       "</body>",
       '<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function(){});</script></body>',

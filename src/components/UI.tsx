@@ -38,6 +38,7 @@ export function Txt({
   bold = false,
   style,
   lines,
+  inline,
 }: {
   children: React.ReactNode;
   size?: number;
@@ -46,6 +47,7 @@ export function Txt({
   bold?: boolean;
   style?: StyleProp<TextStyle>;
   lines?: number;
+  inline?: boolean;
 }) {
   return (
     <Text
@@ -62,6 +64,8 @@ export function Txt({
       ]}
     >
       {children}
+      {/* Give Android room for the last glyph when measuring intrinsic-width labels. */}
+      {Platform.OS === "android" && (inline || lines === 1) ? "\u200a" : null}
     </Text>
   );
 }
@@ -125,6 +129,8 @@ export function Button({
         row,
         {
           alignSelf: "flex-start",
+          maxWidth: "100%",
+          justifyContent: "center",
           gap: 9,
           minHeight: 44,
           paddingHorizontal: 18,
@@ -133,12 +139,30 @@ export function Button({
       ]}
     >
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Image source={artwork} resizeMode="stretch" style={{ width: "100%", height: "100%" }} />
+        <Image
+          source={artwork}
+          resizeMode="stretch"
+          style={{ width: "100%", height: "100%" }}
+        />
       </View>
-      <Txt bold size={15} color={color}>
+      <Txt
+        bold
+        inline
+        size={15}
+        color={color}
+        style={{ flexShrink: 1, textAlign: "center" }}
+      >
         {text}
       </Txt>
-      {icon && <Icon name={icon} size={18} color={quiet || light ? "#784518" : "#f4cf83"} />}
+      {icon && (
+        <View>
+          <Icon
+            name={icon}
+            size={18}
+            color={quiet || light ? "#784518" : "#f4cf83"}
+          />
+        </View>
+      )}
     </Tap>
   );
 }
@@ -160,8 +184,8 @@ export function Round({
       label={label}
       onPress={onPress}
       style={{
-        height: 41,
-        width: 41,
+        height: 44,
+        width: 44,
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 1,
@@ -209,7 +233,7 @@ export function Heading({
       </View>
       {action && onAction && (
         <Tap onPress={onAction} style={[row, { gap: 6, minHeight: 42 }]}>
-          <Txt size={13} bold color={C.orange}>
+          <Txt size={13} bold lines={1} color={C.orange}>
             {action}
           </Txt>
           <Icon name="arrow" size={16} color={C.orange} />
@@ -241,7 +265,7 @@ export function Choice({
         backgroundColor: active ? C.maroon : C.paper,
       }}
     >
-      <Txt size={14} color={active ? C.paper : C.ink}>
+      <Txt inline size={14} color={active ? C.paper : C.ink}>
         {text}
       </Txt>
     </Tap>
@@ -249,12 +273,21 @@ export function Choice({
 }
 export function GoldenArrow() {
   return (
-    <View style={{ width: 28, height: 28, alignItems: "center", justifyContent: "center" }}>
+    <View
+      style={{
+        width: 28,
+        height: 28,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
       <Image
         source={require("../../assets/button-arrow.webp")}
         style={{ width: 28, height: 28, position: "absolute" }}
       />
-      <Icon name="next" size={14} color="#492410" />
+      <View>
+        <Icon name="next" size={14} color="#492410" />
+      </View>
     </View>
   );
 }
@@ -264,27 +297,41 @@ export function Entry({
   subtitle,
   onPress,
   lotus = false,
+  portrait = false,
 }: {
   image: number;
   title: string;
   subtitle: string;
   onPress: () => void;
   lotus?: boolean;
+  portrait?: boolean;
 }) {
   return (
     <Tap
       onPress={onPress}
-      style={[panel, row, { padding: 11, gap: 13, minHeight: 91 }]}
+      style={[
+        panel,
+        row,
+        portrait
+          ? { paddingVertical: 10, paddingHorizontal: 14, gap: 13, flexGrow: 1 }
+          : { padding: 11, gap: 13, minHeight: 91 },
+      ]}
     >
       <Image
         source={image}
-        style={{ height: 66, width: 66, borderRadius: 10 }}
+        accessible={false}
+        resizeMode={portrait ? "contain" : "cover"}
+        style={
+          portrait
+            ? { height: 72, width: 48, borderRadius: 9 }
+            : { height: 66, width: 66, borderRadius: 10 }
+        }
       />
       <View style={{ flex: 1 }}>
-        <Txt serif size={19} lines={2}>
+        <Txt serif size={19} lines={portrait ? undefined : 2}>
           {title}
         </Txt>
-        <Txt size={13} color={C.muted} lines={2}>
+        <Txt size={13} color={C.muted} lines={portrait ? undefined : 2}>
           {subtitle}
         </Txt>
       </View>

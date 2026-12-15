@@ -1,30 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { View, Image, ScrollView, useWindowDimensions } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { View, Image, useWindowDimensions } from "react-native";
+import { DailyBanner } from "../components/DailyBanner";
 import Svg, { Circle } from "react-native-svg";
-import {
-  byMantra,
-  deities,
-  meditations,
-  pictures,
-  week,
-  aartis,
-} from "../data/catalog";
+import { deities, meditations, pictures, week, aartis } from "../data/catalog";
 import { useStore } from "../services/state";
 import { useNav } from "../services/routes";
-import {
-  Button,
-  C,
-  Txt,
-  Tap,
-  Heading,
-  Entry,
-  GoldenArrow,
-  fill,
-  panel,
-  row,
-} from "../components/UI";
-import { Corners, Icon, Mandala } from "../components/Art";
+import { C, Txt, Tap, Heading, Entry, panel, row } from "../components/UI";
+import { Corners, Icon } from "../components/Art";
 export function useToday() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -36,7 +18,6 @@ export function useToday() {
 const practiceCards = [
   {
     tab: "jap",
-    icon: "jap",
     hi: "मंत्र जप",
     en: "Mantra Jap",
     sub: "मंत्र और जप माला",
@@ -44,7 +25,6 @@ const practiceCards = [
   },
   {
     tab: "aarti",
-    icon: "aarti",
     hi: "आरती संग्रह",
     en: "Aarti Sangrah",
     sub: "आरती पाठ और वंदना",
@@ -52,7 +32,6 @@ const practiceCards = [
   },
   {
     tab: "dhyan",
-    icon: "lotus",
     hi: "ध्यान साधना",
     en: "Dhyan",
     sub: "ध्यान और श्वास अभ्यास",
@@ -68,19 +47,26 @@ export function Calendar({
 }) {
   const { lang, t } = useStore();
   const now = useToday();
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width / Math.max(1, fontScale) < 680;
+  const abbreviate = lang === "en" && width / Math.max(1, fontScale) < 420;
   return (
-    <View style={[row, { flexWrap: "wrap", gap: 8 }]}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {[1, 2, 3, 4, 5, 6, 0].map((i) => (
         <Tap
           key={i}
+          label={week[i].name[lang] + ", " + deities[week[i].id].name[lang]}
           onPress={() => onSelect(i)}
           selected={i === selected}
           style={[
             panel,
             {
+              flexBasis: compact ? "22%" : 0,
               flexGrow: 1,
               alignItems: "center",
-              padding: 10,
+              paddingVertical: 12,
+              paddingHorizontal: 3,
+              gap: 2,
               backgroundColor: i === selected ? "#f9ebcc" : C.paper,
             },
           ]}
@@ -88,12 +74,13 @@ export function Calendar({
           <Corners ornate />
           <Image
             source={deities[week[i].id].image}
-            style={{ height: 40, width: 40, borderRadius: 20 }}
+            resizeMode="contain"
+            style={{ height: 42, width: 42, borderRadius: 21 }}
           />
-          <Txt size={13} bold>
-            {week[i].name[lang]}
+          <Txt size={compact ? 12 : 14} bold style={{ textAlign: "center" }}>
+            {abbreviate ? week[i].name.en.slice(0, 3) : week[i].name[lang]}
           </Txt>
-          <Txt size={11} color={C.muted}>
+          <Txt size={12} color={C.muted} style={{ textAlign: "center" }}>
             {i === now.getDay()
               ? t("आज", "Today")
               : deities[week[i].id].short[lang]}
@@ -107,186 +94,77 @@ export function Home() {
   const { lang, t, data } = useStore(),
     { go, select } = useNav(),
     now = useToday();
-  const { width } = useWindowDimensions(),
-    mobile = width < 720,
+  const { width, fontScale } = useWindowDimensions(),
+    mobile = width / Math.max(1, fontScale) < 840,
     compact = width < 460;
   const today = now.getDay(),
     [offset, setOffset] = useState(0),
     index = (today + offset + 7) % 7,
     day = week[index],
-    d = deities[day.id],
-    m = byMantra[day.id];
-  const isLakshmi = day.id === "lakshmi";
+    d = deities[day.id];
   const med = meditations.find((x) => x.id === day.dhyan)!,
     aarti = aartis.find((x) => x.id === d.id)!;
   const primary = Object.values(deities).slice(0, mobile ? 7 : 9);
+  const wrapPortraits = width / Math.max(1, fontScale) < 670;
+  const portraitSize = width < 360 ? 50 : mobile ? 58 : 70;
+  const name = data.settings.name.trim();
   return (
-    <View style={{ gap: mobile ? 21 : 22 }}>
-      <View
-        style={[
-          row,
-          { justifyContent: "space-between", gap: 8, flexWrap: "wrap" },
-        ]}
-      >
-        <View>
-          <View style={[row, { gap: 9 }]}>
-            <Txt serif size={mobile ? 27 : 34}>
-              {t("नमस्ते", "Namaste")}
-              {data.settings.name
-                ? ", " + data.settings.name
-                : t(", साधक", ", Sadhak")}
-            </Txt>
-            <Icon name="sun" size={mobile ? 22 : 27} color="#ba7d28" />
-          </View>
-          <Txt size={mobile ? 13 : 15} color={C.muted}>
-            {t(
-              "आज की भक्ति में आपका स्वागत है।",
-              "Welcome to your daily devotional practice.",
-            )}
-          </Txt>
-        </View>
-        <Tap
-          onPress={() => go("calendar")}
-          style={[
-            row,
-            {
-              gap: 8,
-              paddingHorizontal: 12,
-              paddingVertical: 6,
-              borderRadius: 20,
-              borderWidth: 1,
-              borderColor: C.line,
-              backgroundColor: "#f8efdc",
-            },
-          ]}
-        >
-          <Icon name="cal" size={16} color={C.orange} />
-          <Txt size={12} color="#775128">
-            {now.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            })}
-          </Txt>
-        </Tap>
-      </View>
+    <View style={{ gap: mobile ? 16 : 22 }}>
       <View>
         <View
-          style={{
-            minHeight: mobile ? 295 : 311,
-            borderRadius: 17,
-            overflow: "hidden",
-            backgroundColor: "#40151b",
-            borderWidth: 1,
-            borderColor: "#a87d44",
-            justifyContent: "center",
-          }}
+          style={[
+            row,
+            { justifyContent: "space-between", gap: 8, flexWrap: "wrap" },
+          ]}
         >
-          <View
-            style={[
-              { position: "absolute", top: 0 },
-              isLakshmi
-                ? { right: mobile ? "-25%" : 0, height: "100%", aspectRatio: 2 }
-                : { right: 0, bottom: 0, width: mobile ? "71%" : "68%" },
-            ]}
-          >
-            <Image
-              source={pictures[day.id + "-hero"]}
-              resizeMode="cover"
-              style={{ width: "100%", height: "100%" }}
-            />
-            {isLakshmi && !mobile && (
-              <LinearGradient
-                colors={["#40151b", "#40151b00"]}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                style={{ ...fill, right: "78%" }}
-              />
-            )}
-          </View>
-          <LinearGradient
-            colors={[
-              "#41171c",
-              "#47191efa",
-              "#46171cdb",
-              "#45171c44",
-              "#3e151b00",
-            ]}
-            locations={
-              mobile ? [0, 0.3, 0.46, 0.63, 0.78] : [0, 0.28, 0.42, 0.57, 0.72]
-            }
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={fill}
-          />
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              left: -90,
-              top: -100,
-              opacity: 0.12,
-            }}
-          >
-            <Mandala size={285} />
-          </View>
-          <Corners />
-          <View
-            style={{
-              paddingHorizontal: mobile ? 22 : 36,
-              paddingVertical: 25,
-              width: mobile ? "84%" : "64%",
-              alignItems: "flex-start",
-              gap: 4,
-            }}
-          >
-            <View style={[row, { gap: 7, marginBottom: 3 }]}>
-              <Icon name="sun" size={16} color="#efd08e" />
-              <Txt bold size={13} color="#edcc8a">
-                {offset === 0
-                  ? t("आज के आराध्य", "Deity of the day")
-                  : day.name[lang]}
-              </Txt>
-              <View
-                style={{ height: 1, width: 30, backgroundColor: "#bb924b" }}
-              />
-            </View>
+          <View style={[row, { maxWidth: "100%", gap: 8 }]}>
             <Txt
+              inline
               serif
-              size={mobile ? 33 : 47}
-              color="#fff2cf"
-              style={{ lineHeight: mobile ? 55 : 72 }}
+              lines={name ? undefined : 1}
+              size={mobile ? 24 : 32}
+              style={{ flexShrink: 1 }}
             >
-              {d.name[lang]}
+              {t("नमस्ते", "Namaste")}, {name || t("साधक", "Sadhak")}
             </Txt>
-            <Txt serif size={mobile ? 18 : 23} color="#f4cf8e">
-              {m.text}
-            </Txt>
-            <Txt
-              size={mobile ? 12 : 14}
-              color="#e3cbb6"
-              style={{ maxWidth: mobile ? "82%" : "100%" }}
-            >
-              {m.meaning[lang]}
-            </Txt>
-            <View
-              style={[
-                row,
-                { gap: mobile ? 10 : 18, marginTop: 14, flexWrap: "wrap" },
-              ]}
-            >
-              <Button
-                onPress={() => go("counter", m.id)}
-                text={t("जप आरंभ करें", "Start Jap")}
-                icon="jap"
-              />
-              <Txt size={12} color="#f6ddb2">
-                {t("१०८ जप", "108 chants")}
-              </Txt>
-            </View>
+            <Icon name="sun" size={mobile ? 19 : 25} color="#ba7d28" />
           </View>
+          <Tap
+            onPress={() => go("calendar")}
+            style={[
+              row,
+              {
+                gap: 6,
+                paddingHorizontal: 10,
+                minHeight: 40,
+                maxWidth: "100%",
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: C.line,
+                backgroundColor: "#f8efdc",
+              },
+            ]}
+          >
+            <Icon name="cal" size={16} color={C.orange} />
+            <Txt size={13} color="#775128" lines={1} style={{ flexShrink: 1 }}>
+              {now.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", {
+                weekday: compact ? "short" : "long",
+                day: "numeric",
+                month: width < 360 ? "short" : "long",
+              })}
+            </Txt>
+          </Tap>
         </View>
-        <View style={[row, { justifyContent: "center", marginTop: 9, gap: 2 }]}>
+        <Txt size={mobile ? 14 : 15} color={C.muted}>
+          {t(
+            "आज की भक्ति में आपका स्वागत है।",
+            "Welcome to your daily devotional practice.",
+          )}
+        </Txt>
+      </View>
+      <View>
+        <DailyBanner index={index} today={offset === 0} />
+        <View style={[row, { justifyContent: "center" }]}>
           {week.map((w, i) => (
             <Tap
               key={w.id}
@@ -294,8 +172,9 @@ export function Home() {
               selected={index === i}
               onPress={() => setOffset((i - today + 7) % 7)}
               style={{
-                width: 23,
-                height: 16,
+                width: "14%",
+                maxWidth: 44,
+                height: 44,
                 alignItems: "center",
                 justifyContent: "center",
               }}
@@ -303,7 +182,7 @@ export function Home() {
               <View
                 style={{
                   width: i === index ? 20 : 6,
-                  height: 5,
+                  height: 6,
                   borderRadius: 4,
                   backgroundColor: i === index ? "#955529" : "#d6c3a5",
                 }}
@@ -311,45 +190,18 @@ export function Home() {
             </Tap>
           ))}
         </View>
-      </View>
-      <View>
         <Heading title={t("साधना के पथ", "Paths of devotion")} />
         <View style={{ flexDirection: mobile ? "column" : "row", gap: 12 }}>
           {practiceCards.map((p) => (
-            <Tap
-              key={p.tab}
-              onPress={() => select(p.tab)}
-              style={[
-                panel,
-                row,
-                {
-                  flex: mobile ? undefined : 1,
-                  minHeight: 91,
-                  padding: 11,
-                  gap: 13,
-                  borderColor: C.gold,
-                },
-              ]}
-            >
-              <Image
-                source={pictures[p.tab]}
-                style={{
-                  width: 66,
-                  height: 66,
-                  borderRadius: 10,
-                }}
+            <View key={p.tab} style={{ flex: mobile ? undefined : 1 }}>
+              <Entry
+                portrait
+                image={pictures[p.tab]}
+                title={t(p.hi, p.en)}
+                subtitle={t(p.sub, p.subEn)}
+                onPress={() => select(p.tab)}
               />
-              <View style={{ flex: 1 }}>
-                <Txt serif size={mobile ? 21 : 23}>
-                  {t(p.hi, p.en)}
-                </Txt>
-                <Txt size={12} color={C.muted}>
-                  {t(p.sub, p.subEn)}
-                </Txt>
-              </View>
-              <GoldenArrow />
-              <Corners ornate />
-            </Tap>
+            </View>
           ))}
         </View>
       </View>
@@ -359,50 +211,72 @@ export function Home() {
           action={t("सभी देखें", "View all")}
           onAction={() => go("deities")}
         />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: "space-between",
-            gap: compact ? 15 : 20,
-            paddingHorizontal: 3,
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            justifyContent: wrapPortraits ? "center" : "space-between",
+            rowGap: 12,
           }}
         >
           {primary.map((x) => (
             <Tap
               key={x.id}
               onPress={() => go("deity", x.id)}
-              style={{ alignItems: "center", gap: 6 }}
+              style={{
+                alignItems: "center",
+                gap: 5,
+                width: wrapPortraits ? "25%" : undefined,
+              }}
             >
               <View
                 style={{
                   padding: 3,
                   borderRadius: 55,
-                  borderWidth: 1.4,
+                  borderWidth: 1,
                   borderColor: "#cc9c4b",
                 }}
               >
                 <Image
                   source={x.image}
+                  resizeMode="contain"
                   style={{
-                    width: mobile ? 57 : 72,
-                    height: mobile ? 57 : 72,
-                    borderRadius: 40,
+                    width: portraitSize,
+                    height: portraitSize,
+                    borderRadius: portraitSize / 2,
                   }}
                 />
+                <View
+                  pointerEvents="none"
+                  style={{ position: "absolute", top: -1, left: -1 }}
+                >
+                  <Svg
+                    width={portraitSize + 8}
+                    height={portraitSize + 8}
+                    viewBox="0 0 64 64"
+                  >
+                    <Circle
+                      cx={32}
+                      cy={32}
+                      r={30.5}
+                      fill="none"
+                      stroke="#b68033"
+                      strokeWidth={1.2}
+                      strokeDasharray="1 3"
+                    />
+                  </Svg>
+                </View>
               </View>
-              <View pointerEvents="none" style={{ position: "absolute", top: 0, width: mobile ? 66 : 81, height: mobile ? 66 : 81 }}>
-                <Svg width="100%" height="100%" viewBox="0 0 64 64">
-                  <Circle cx={32} cy={32} r={30.5} fill="none" stroke="#b68033" strokeWidth={1.2} strokeDasharray="1 3" />
-                </Svg>
-              </View>
-              <Txt size={14} bold>
+              <Txt
+                size={width < 360 ? 12 : 14}
+                bold
+                style={{ textAlign: "center" }}
+              >
                 {x.short[lang]}
               </Txt>
             </Tap>
           ))}
-        </ScrollView>
+        </View>
       </View>
       <View>
         <Heading
@@ -411,8 +285,9 @@ export function Home() {
           }
         />
         <View style={{ flexDirection: mobile ? "column" : "row", gap: 12 }}>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: mobile ? undefined : 1 }}>
             <Entry
+              portrait
               lotus
               image={pictures.aarti}
               title={aarti[lang]}
@@ -420,8 +295,9 @@ export function Home() {
               onPress={() => go("lyrics", d.id)}
             />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: mobile ? undefined : 1 }}>
             <Entry
+              portrait
               image={pictures.dhyan}
               title={med.name[lang]}
               subtitle={t(

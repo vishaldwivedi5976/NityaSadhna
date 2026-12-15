@@ -25,7 +25,8 @@ function BrandMark({ size }: { size: number }) {
     <Image
       accessible={false}
       source={require("./assets/brand-mark.png")}
-      style={{ width: size, height: size, borderRadius: size / 2 }}
+      resizeMode="contain"
+      style={{ width: size, height: size, borderRadius: size * 0.18 }}
     />
   );
 }
@@ -50,6 +51,8 @@ function Tabs({
   | { active: BottomTab; select: (t: BottomTab) => void; bottom: true }
 )) {
   const { lang } = useStore();
+  const { width, fontScale } = useWindowDimensions();
+  const shortLabels = bottom && lang === "en" && width / fontScale < 430;
   return (
     <View
       style={[row, { gap: bottom ? 0 : 7, justifyContent: "space-around" }]}
@@ -90,8 +93,18 @@ function Tabs({
               fill={bottom && on && tab.id === "home"}
               size={bottom ? 21 : 17}
             />
-            <Txt size={bottom ? 10 : 14} color={color} bold={on} lines={bottom ? 1 : undefined}>
-              {tab[lang]}
+            <Txt
+              inline
+              size={bottom ? 11 : 14}
+              color={color}
+              bold={on}
+              lines={bottom ? 1 : undefined}
+            >
+              {shortLabels && tab.id === "aarti"
+                ? "Aarti"
+                : shortLabels && tab.id === "jap"
+                  ? "Jap"
+                  : tab[lang]}
             </Txt>
           </Tap>
         );
@@ -101,8 +114,9 @@ function Tabs({
 }
 function Shell() {
   const { ready, error, retry, lang, t, data } = useStore(),
-    { width } = useWindowDimensions(),
-    wide = width >= 870;
+    { width, fontScale } = useWindowDimensions(),
+    wide = width >= 900 * Math.max(1, fontScale),
+    small = width / fontScale < 360;
   const [stack, setStack] = useState<Route[]>(first),
     route = stack[stack.length - 1],
     scroller = useRef<ScrollView>(null);
@@ -165,6 +179,7 @@ function Shell() {
       try {
         if (localStorage.getItem("japsadhna.reminded") !== key) {
           new Notification("JapSadhna", {
+            icon: document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href,
             body: t(
               "आपकी दैनिक साधना का समय हो गया है।",
               "It is time for your daily practice.",
@@ -285,22 +300,24 @@ function Shell() {
               <Tap
                 label="JapSadhna Home"
                 onPress={() => select("home")}
-                style={[row, { gap: 9 }]}
+                style={[row, { gap: 9, flexShrink: 1 }]}
               >
-                <BrandMark size={wide ? 49 : 39} />
-                <View>
+                <BrandMark size={wide ? 52 : small ? 38 : 44} />
+                <View style={{ flexShrink: 1 }}>
                   <Txt
                     serif
-                    size={wide ? 27 : 23}
+                    lines={1}
+                    size={wide ? 27 : small ? 20 : 23}
                     color="#ffe5ac"
-                    style={{ lineHeight: wide ? 34 : 29 }}
+                    style={{ lineHeight: wide ? 40 : 35 }}
                   >
                     JapSadhna
                   </Txt>
                   <Txt
-                    size={wide ? 9 : 8}
+                    lines={1}
+                    size={wide ? 9 : small ? 7 : 8}
                     color="#dec4a2"
-                    style={{ letterSpacing: 1.5, lineHeight: 14 }}
+                    style={{ letterSpacing: small ? 1 : 1.5, lineHeight: 14 }}
                   >
                     A JOURNEY OF DEVOTION
                   </Txt>

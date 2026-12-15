@@ -14,7 +14,7 @@
       "package": "app.japsadhna.devotion",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundColor": "#100a0b"
+        "backgroundColor": "#D99B38"
       }
     },
     "web": {
@@ -35,7 +35,7 @@
     ],
     "icon": "./assets/app-icon.png",
     "splash": {
-      "image": "./assets/app-icon.png",
+      "image": "./assets/logo-inset.png",
       "resizeMode": "contain",
       "backgroundColor": "#471b20"
     }
