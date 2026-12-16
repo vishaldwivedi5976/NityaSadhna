@@ -12,7 +12,7 @@ export const audioTracks = {
   },
   ambient: {
     asset: require("../../assets/meditation-drone.wav"),
-    credit: "JapSadhna",
+    credit: "NityaSadhna",
     source: null,
   },
 };

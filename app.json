@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "JapSadhna",
+    "name": "NityaSadhna",
     "slug": "japsadhna",
     "version": "1.0.0",
     "orientation": "default",
@@ -19,7 +19,7 @@
     },
     "web": {
       "bundler": "metro",
-      "name": "JapSadhna \u2013 A Journey of Devotion",
+      "name": "NityaSadhna \u2013 A Journey of Devotion",
       "favicon": "./assets/app-icon.png"
     },
     "plugins": [

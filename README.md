@@ -1,6 +1,6 @@
-# JapSadhna – A Journey of Devotion
+# NityaSadhna – A Journey of Devotion
 
-JapSadhna is a Hindi-first, local-first devotional app built with Expo SDK 54, React Native and TypeScript. The same source runs on Android, iOS and the web. The bell opens language, name and reminder settings.
+NityaSadhna is a Hindi-first, local-first devotional app built with Expo SDK 54, React Native and TypeScript. The same source runs on Android, iOS and the web. The bell opens language, name and reminder settings.
 
 ## Run locally
 

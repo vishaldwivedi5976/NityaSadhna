@@ -25,7 +25,7 @@ export async function scheduleReminder(
   const id = await Notifications.scheduleNotificationAsync({
     identifier: "japsadhna-daily",
     content: {
-      title: "JapSadhna",
+      title: "NityaSadhna",
       body:
         lang === "hi"
           ? "आपकी दैनिक साधना का समय हो गया है।"

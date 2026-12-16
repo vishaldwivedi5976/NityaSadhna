@@ -178,7 +178,7 @@ function Shell() {
         return;
       try {
         if (localStorage.getItem("japsadhna.reminded") !== key) {
-          new Notification("JapSadhna", {
+          new Notification("NityaSadhna", {
             icon: document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href,
             body: t(
               "आपकी दैनिक साधना का समय हो गया है।",
@@ -298,7 +298,7 @@ function Shell() {
               ]}
             >
               <Tap
-                label="JapSadhna Home"
+                label="NityaSadhna Home"
                 onPress={() => select("home")}
                 style={[row, { gap: 9, flexShrink: 1 }]}
               >
@@ -311,7 +311,7 @@ function Shell() {
                     color="#ffe5ac"
                     style={{ lineHeight: wide ? 40 : 35 }}
                   >
-                    JapSadhna
+                    NityaSadhna
                   </Txt>
                   <Txt
                     lines={1}
