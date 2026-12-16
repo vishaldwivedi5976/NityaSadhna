@@ -8,10 +8,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.japsadhna.devotion"
+      "bundleIdentifier": "com.multicodegenius.nityasadhna"
     },
     "android": {
-      "package": "app.japsadhna.devotion",
+      "package": "com.multicodegenius.nityasadhna",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#D99B38"
@@ -23,6 +23,7 @@
       "favicon": "./assets/app-icon.png"
     },
     "plugins": [
+      "./scripts/with-release-signing.js",
       "expo-notifications",
       "expo-font",
       [

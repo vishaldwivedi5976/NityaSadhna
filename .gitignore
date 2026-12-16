@@ -5,3 +5,7 @@ dist-*/
 .DS_Store
 android/
 ios/
+*.jks
+*.jks.bak.*
+credentials.txt
+credentials.txt.bak.*

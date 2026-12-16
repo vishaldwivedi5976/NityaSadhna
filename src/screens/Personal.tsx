@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, TextInput, Platform } from "react-native";
+import { Linking, Pressable, View, TextInput, Platform } from "react-native";
 import { byMantra, deities, week, meditations, aartis } from "../data/catalog";
 import { dateKey, useStore } from "../services/state";
 import { useNav } from "../services/routes";
@@ -35,7 +35,8 @@ export function Settings() {
   const [name, setName] = useState(s.name),
     [time, setTime] = useState(s.reminder),
     [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [failedUrl, setFailedUrl] = useState("");
   async function remind(enable: boolean) {
     if (busy) return;
     if (enable && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
@@ -185,6 +186,46 @@ export function Settings() {
           <Icon name="next" size={16} />
         </Tap>
       ))}
+      {[
+        {
+          label: t("गोपनीयता नीति", "Privacy Policy"),
+          url: "https://nityasadhna.multicodegenius.com/privacy",
+          icon: "book",
+        },
+        {
+          label: t("NityaSadhna की वेबसाइट", "NityaSadhna Website"),
+          url: "https://nityasadhna.multicodegenius.com/",
+          icon: "globe",
+        },
+      ].map(({ label, url, icon }) => (
+        <Pressable
+          key={url}
+          accessibilityRole="link"
+          accessibilityLabel={label}
+          onPress={() => {
+            setFailedUrl("");
+            Linking.openURL(url).catch(() => setFailedUrl(url));
+          }}
+          style={({ pressed }) => [
+            panel,
+            row,
+            { padding: 15, gap: 12, opacity: pressed ? 0.5 : 1 },
+          ]}
+        >
+          <Corners ornate />
+          <Icon name={icon} />
+          <Txt bold style={{ flex: 1 }}>{label}</Txt>
+          <View style={{ transform: [{ rotate: "-45deg" }] }}>
+            <Icon name="arrow" size={18} />
+          </View>
+        </Pressable>
+      ))}
+      {failedUrl && (
+        <Txt>
+          {t("लिंक नहीं खुला। ब्राउज़र में खोलें", "Could not open the link. Try this address in your browser")}
+          {"\n"}{failedUrl}
+        </Txt>
+      )}
     </View>
   );
 }

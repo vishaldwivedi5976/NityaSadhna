@@ -8,6 +8,21 @@ Install Node 22 or newer and run `npm ci` in the project directory. Use `npm run
 
 `npm run typecheck` checks TypeScript. `npm run build` exports the web app to `dist/` with an offline cache. Serve that directory from the root of an HTTPS origin or localhost. Offline browser access starts after the first successful cache installation. Native builds include the devotional text and media in the application bundle.
 
+## Signed Android releases
+
+Run `npx expo prebuild --platform android` if the native project is missing. The Expo plugin adds `scripts/sign-release.gradle` to the app module.
+
+For a new app without an upload key, run `bash scripts/generate-upload-key.sh` once. For an existing app, restore its registered upload key and credentials. Back up both files securely outside the repository before regenerating the Android folder, especially before `expo prebuild --clean`.
+
+The signing script reads these Gradle properties, environment variables or entries in `android/app/credentials.txt`, in that order.
+
+- `NITYASADHNA_UPLOAD_STORE_FILE` points to the PKCS12 keystore. Update the absolute path if you move the project.
+- `NITYASADHNA_UPLOAD_STORE_PASSWORD`
+- `NITYASADHNA_UPLOAD_KEY_ALIAS` defaults to `nityasadhna-upload` in the generator.
+- `NITYASADHNA_UPLOAD_KEY_PASSWORD`
+
+Run `(cd android && ./gradlew :app:assembleRelease :app:bundleRelease)` from the project root. Find the signed files under `android/app/build/outputs/apk/release/` and `android/app/build/outputs/bundle/release/`.
+
 ## Practice and content
 
 - Home follows the device’s local weekday. The seven-day selector and weekly calendar let the reader explore other days.

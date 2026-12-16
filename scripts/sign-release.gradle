@@ -1,0 +1,25 @@
+// Used by both assembleRelease and bundleRelease. Debug builds need no upload key.
+def credentials = new Properties()
+def credentialsFile = file("credentials.txt")
+if (credentialsFile.isFile()) {
+    credentialsFile.withReader("UTF-8") { credentials.load(it) }
+}
+def setting = { String name ->
+    providers.gradleProperty(name).orNull ?: providers.environmentVariable(name).orNull ?: credentials.getProperty(name)
+}
+def uploadPath = setting("NITYASADHNA_UPLOAD_STORE_FILE")
+def upload = android.signingConfigs.maybeCreate("release")
+upload.storeType = "PKCS12"
+upload.storeFile = uploadPath ? file(uploadPath) : null
+upload.storePassword = setting("NITYASADHNA_UPLOAD_STORE_PASSWORD")
+upload.keyAlias = setting("NITYASADHNA_UPLOAD_KEY_ALIAS")
+upload.keyPassword = setting("NITYASADHNA_UPLOAD_KEY_PASSWORD")
+android.buildTypes.release.signingConfig = upload
+
+if (!upload.storeFile?.isFile() || !upload.storePassword || !upload.keyAlias || !upload.keyPassword) {
+    tasks.matching { it.name in ["preReleaseBuild", "validateSigningRelease"] }.configureEach {
+        doFirst {
+            throw new GradleException("Missing NityaSadhna upload key or credentials. Restore android/app/credentials.txt and its keystore, or set all four NITYASADHNA_UPLOAD_* variables.")
+        }
+    }
+}
