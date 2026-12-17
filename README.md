@@ -33,9 +33,9 @@ Run `(cd android && ./gradlew :app:assembleRelease :app:bundleRelease)` from the
 
 ## Sources and artwork
 
-The ten Nitya texts use its public-domain Devanagari data exports. The Saraswati and Surya texts follow the Amritvaani editions. Every aarti has an individual source link in the reader and in `src/data/aartis.json`. [Nitya open data](https://getnitya.com/en/about/data/) · [Nitya source notes](https://getnitya.com/en/about/sources/) · [Amritvaani Saraswati](https://amritvaani.in/aarti/saraswati-aarti.php) · [Amritvaani Surya](https://amritvaani.in/aarti/surya-dev-aarti.php)
+The ten Nitya texts use its public-domain Devanagari data exports. The Saraswati and Surya texts follow the Amritvaani editions. Every aarti has an individual source link in `src/data/aartis.json`. [Nitya open data](https://getnitya.com/en/about/data/) · [Nitya source notes](https://getnitya.com/en/about/sources/) · [Amritvaani Saraswati](https://amritvaani.in/aarti/saraswati-aarti.php) · [Amritvaani Surya](https://amritvaani.in/aarti/surya-dev-aarti.php)
 
-The related chalisa reader preserves the Hindi verses and section order of the Vedalok editions, with an individual source link for each text. [Vedalok Granth Library](https://www.vedalok.in/granth.html)
+The related chalisa reader preserves the Hindi verses and section order of the Vedalok editions, with source links stored in `src/data/chalisas.json`. [Vedalok Granth Library](https://www.vedalok.in/granth.html)
 
 The Ganesha reader includes a separately labeled Ganapati Vandana invocation credited to Shri Hari Om Sharan and listed as CC0 by Wikimedia Commons. Other aartis are available as text. [Recording and license](https://commons.wikimedia.org/wiki/File:Aarti_Puja,_Ganpati_Vandana.ogg)
 

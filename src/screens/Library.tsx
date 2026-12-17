@@ -6,7 +6,6 @@ import {
   useWindowDimensions,
   Share,
   Platform,
-  Linking,
 } from "react-native";
 import chalisas from "../data/chalisas.json";
 import { devotionalReadings } from "../data/devotionalReadings";
@@ -302,7 +301,7 @@ export function Detail({
             ...section.verses,
           ])
         : reading.lyrics;
-    const text = [reading.hi, ...paragraphs, reading.source].join("\n\n");
+    const text = [reading.hi, ...paragraphs, reading.publisher].join("\n\n");
     try {
       if (Platform.OS === "web" && !navigator.share) {
         await navigator.clipboard.writeText(text);
@@ -416,11 +415,6 @@ export function Detail({
               </View>
             ))}
           </View>
-          <Tap onPress={() => void Linking.openURL(reading.source)}>
-            <Txt size={13} color={C.orange}>
-              {t("पाठ का स्रोत", "Text source")} · {reading.publisher} ↗
-            </Txt>
-          </Tap>
         </>
       ) : (
         <>
