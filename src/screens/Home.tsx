@@ -1,11 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { View, Image, useWindowDimensions } from "react-native";
 import { DailyBanner } from "../components/DailyBanner";
+import { getMandir } from "../data/mandir";
 import Svg, { Circle } from "react-native-svg";
 import { deities, meditations, pictures, week, aartis } from "../data/catalog";
 import { useStore } from "../services/state";
 import { useNav } from "../services/routes";
-import { C, Txt, Tap, Heading, Entry, panel, row } from "../components/UI";
+import {
+  C,
+  Txt,
+  Tap,
+  Heading,
+  Entry,
+  GoldenArrow,
+  panel,
+  row,
+} from "../components/UI";
 import { Corners, Icon } from "../components/Art";
 export function useToday() {
   const [now, setNow] = useState(() => new Date());
@@ -108,6 +118,7 @@ export function Home() {
   const wrapPortraits = width / Math.max(1, fontScale) < 670;
   const portraitSize = width < 360 ? 50 : mobile ? 58 : 70;
   const name = data.settings.name.trim();
+  const { deity, backdrop } = getMandir(data.mandir);
   return (
     <View style={{ gap: mobile ? 16 : 22 }}>
       <View>
@@ -191,6 +202,48 @@ export function Home() {
           ))}
         </View>
         <Heading title={t("साधना के पथ", "Paths of devotion")} />
+        <Tap
+          label={t("अपना मंदिर", "My Mandir")}
+          onPress={() => select("mandir")}
+          style={[panel, row, { padding: 11, gap: 13, marginBottom: 12 }]}
+        >
+          <View style={{ alignItems: "center", justifyContent: "center" }}>
+            <Image
+              source={backdrop.image}
+              style={{ width: 66, height: 66, borderRadius: 10 }}
+            />
+            <Image
+              source={deity.image}
+              style={{
+                position: "absolute",
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: C.gold,
+              }}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt serif size={19}>
+              {t("अपना मंदिर", "My Mandir")}
+            </Txt>
+            <Txt size={13} color={C.muted}>
+              {data.mandir
+                ? deity.name[lang] +
+                  t(
+                    " · फूल चढ़ाएँ और आरती करें",
+                    " · Offer flowers and perform aarti",
+                  )
+                : t(
+                    "इष्ट देवता चुनें, फूल चढ़ाएँ और आरती करें",
+                    "Choose your deity, offer flowers and perform aarti",
+                  )}
+            </Txt>
+          </View>
+          <GoldenArrow />
+          <Corners ornate />
+        </Tap>
         <View style={{ flexDirection: mobile ? "column" : "row", gap: 12 }}>
           {practiceCards.map((p) => (
             <View key={p.tab} style={{ flex: mobile ? undefined : 1 }}>

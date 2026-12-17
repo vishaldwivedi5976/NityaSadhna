@@ -22,6 +22,7 @@ export type MeditationSession = {
   minutes: number;
 };
 export type Store = {
+  mandir?: { deity: string; backdrop: string };
   settings: UserSettings;
   favorites: string[];
   counters: Record<string, Counter>;

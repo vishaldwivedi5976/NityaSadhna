@@ -8,15 +8,20 @@ import {
   AccessibilityInfo,
 } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import * as Haptics from "expo-haptics";
+import { useChant } from "../services/useChant";
 import * as Speech from "expo-speech";
 import { setAudioModeAsync } from "expo-audio";
 import { usePlayer } from "../services/player";
-import { byMantra, durations, meditations, targets } from "../data/catalog";
+import {
+  byMantra,
+  deities,
+  durations,
+  meditations,
+  targets,
+} from "../data/catalog";
 import { blankCounter, dateKey, useStore } from "../services/state";
 import { useNav } from "../services/routes";
 import {
-  Back,
   Button,
   C,
   Choice,
@@ -30,7 +35,52 @@ import { Corners, Icon, Mandala } from "../components/Art";
 import { clockTime } from "../components/AudioTrack";
 import { audioTracks } from "../data/audio";
 
-function Mala({ progress, size }: { progress: number; size: number }) {
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
+    const sub = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setReduced,
+    );
+    return () => sub.remove();
+  }, []);
+  return reduced;
+}
+
+const malaImage = require("../../assets/rudraksha-mala.png");
+const beads = 26;
+
+function Mala({
+  count,
+  progress,
+  size,
+}: {
+  count: number;
+  progress: number;
+  size: number;
+}) {
+  const reduced = useReducedMotion();
+  const step = useRef(new Animated.Value(count)).current;
+  useEffect(() => {
+    if (!count || reduced) {
+      step.setValue(count);
+      return;
+    }
+    const turn = Animated.timing(step, {
+      toValue: count,
+      duration: 190,
+      useNativeDriver: Platform.OS !== "web",
+    });
+    turn.start();
+    return () => turn.stop();
+  }, [count, reduced, step]);
+  const rotate = step.interpolate({
+    inputRange: [0, beads],
+    outputRange: ["0deg", "360deg"],
+    extrapolate: "extend",
+  });
+
   // The photographed loop is centered above the tassel at 40% of its height.
   const radius = 29;
   const circumference = 2 * Math.PI * radius;
@@ -68,28 +118,52 @@ function Mala({ progress, size }: { progress: number; size: number }) {
           origin="50,40"
         />
       </Svg>
-      <Image
-        source={require("../../assets/rudraksha-mala.png")}
-        resizeMode="contain"
+      {/* Rotate just the bead loop about its center. The tassel hangs below it. */}
+      <View
         style={{
           position: "absolute",
-          top: 0,
+          bottom: size * 0.04,
+          width: size,
+          height: size * 0.19,
+          overflow: "hidden",
+        }}
+      >
+        <Image
+          source={malaImage}
+          style={{ position: "absolute", bottom: 0, width: size, height: size }}
+        />
+      </View>
+      <Animated.View
+        style={{
+          position: "absolute",
+          top: -size * 0.01,
           left: 0,
           width: size,
-          height: size,
+          height: size * 0.82,
+          overflow: "hidden",
+          transform: [{ rotate }],
         }}
-      />
+      >
+        <Image
+          source={malaImage}
+          style={{ top: size * 0.01, width: size, height: size }}
+        />
+      </Animated.View>
     </View>
   );
 }
 export function CounterScreen({ id }: { id: string }) {
-  const { t, lang, data, update } = useStore(),
-    { back, go } = useNav();
-  const m = byMantra[id],
-    c = data.counters[id] ?? blankCounter();
+  const { t, lang, update } = useStore(),
+    { go } = useNav();
+  // A shrine without a catalog mantra uses the deity's name for naam jap.
+  const m = byMantra[id] ?? {
+    image: deities[id].image,
+    category: deities[id].name,
+    text: deities[id].name[lang],
+  };
+  const { counter: c, full, increment } = useChant(id);
   const [resetTo, setReset] = useState<number | null>(null),
-    pulse = useRef(new Animated.Value(1)).current,
-    full = c.count >= c.target;
+    pulse = useRef(new Animated.Value(1)).current;
   const setCounter = (target: number) => {
     update((s) => ({
       ...s,
@@ -113,39 +187,11 @@ export function CounterScreen({ id }: { id: string }) {
       return () => anim.stop();
     }
   }, [full, pulse]);
-  const increment = () => {
-    if (full || c.paused || resetTo !== null) return;
-    const day = dateKey();
-    update((s) => {
-      const current = s.counters[id] ?? blankCounter();
-      if (current.paused || current.count >= current.target) return s;
-      return {
-        ...s,
-        counters: {
-          ...s.counters,
-          [id]: { ...current, count: current.count + 1 },
-        },
-        history: {
-          ...s.history,
-          [day]: { ...s.history[day], [id]: (s.history[day]?.[id] ?? 0) + 1 },
-        },
-      };
-    });
-    if (Platform.OS === "web") {
-      navigator.vibrate?.(12);
-    } else
-      void (
-        c.count + 1 === c.target
-          ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-          : Haptics.selectionAsync()
-      ).catch(() => {});
-  };
   const size = Math.min(336, useWindowDimensions().width - 74);
   return (
     <View
       style={{ maxWidth: 720, width: "100%", alignSelf: "center", gap: 13 }}
     >
-      <Back onPress={back} />
       <View style={[row, { gap: 13 }]}>
         <Image
           source={m.image}
@@ -196,7 +242,7 @@ export function CounterScreen({ id }: { id: string }) {
           <Tap
             onPress={increment}
             label={t("एक जप जोड़ें", "Count one chant")}
-            disabled={false}
+            disabled={resetTo !== null}
             style={{
               width: size,
               height: size,
@@ -204,7 +250,12 @@ export function CounterScreen({ id }: { id: string }) {
               alignItems: "center",
             }}
           >
-            <Mala progress={c.count / c.target} size={size} />
+            <Mala
+              key={id}
+              count={c.count}
+              progress={c.count / c.target}
+              size={size}
+            />
             <View
               pointerEvents="none"
               style={{
@@ -287,7 +338,6 @@ export function CounterScreen({ id }: { id: string }) {
 }
 export function Meditation({ id }: { id: string }) {
   const { lang, t, data, update, favorite } = useStore(),
-    { back } = useNav(),
     practice = meditations.find((m) => m.id === id)!;
   const [minutes, setMinutes] = useState(5),
     [left, setLeft] = useState(300),
@@ -296,19 +346,11 @@ export function Meditation({ id }: { id: string }) {
   const [ambient, setAmbient] = useState(true),
     [voice, setVoice] = useState(false),
     [error, setError] = useState("");
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion();
   const cycle = useRef(new Animated.Value(0)).current;
   const player = usePlayer(audioTracks.ambient.asset),
     done = useRef(false),
     sessionId = useRef("");
-  useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
-    const sub = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduced,
-    );
-    return () => sub.remove();
-  }, []);
   useEffect(() => {
     if (!end || reduced) {
       cycle.setValue(0);
@@ -416,7 +458,6 @@ export function Meditation({ id }: { id: string }) {
     <View
       style={{ gap: 14, width: "100%", maxWidth: 720, alignSelf: "center" }}
     >
-      <Back onPress={back} />
       <View style={[row, { gap: 10 }]}>
         <View style={{ flex: 1 }}>
           <Txt serif size={27}>

@@ -1,6 +1,6 @@
 # NityaSadhna – A Journey of Devotion
 
-NityaSadhna is a Hindi-first, local-first devotional app built with Expo SDK 54, React Native and TypeScript. The same source runs on Android, iOS and the web. The bell opens language, name and reminder settings.
+NityaSadhna is a Hindi-first, local-first devotional app built with Expo SDK 54, React Native and TypeScript. The same source runs on Android, iOS and the web. The profile icon at the top right opens favourites, practice history, language, name and daily reminder settings.
 
 ## Run locally
 
@@ -25,6 +25,8 @@ Run `(cd android && ./gradlew :app:assembleRelease :app:bundleRelease)` from the
 
 ## Practice and content
 
+- Open My Mandir from the Mandir tab or Paths of devotion on Home. Edit lets you choose one of 13 deity portraits and three shrine backgrounds. These preferences are stored on this device. Mala Jap opens the digital chant counter for the selected deity. Flowers, prasad, incense, the lamp and aarti belong to the current visit. Reset offerings clears them without changing your deity or background.
+- The bell, conch and 12-second aarti chimes are original synthesized sounds bundled with the app. Audio works offline. Leaving My Mandir stops playback.
 - Home follows the device’s local weekday. The seven-day selector and weekly calendar let the reader explore other days.
 - The library contains 14 mantra categories, 12 Hindi aarti editions, 13 related chalisas and nine meditation practices. Mantras include transliteration and meanings. Aarti readings retain the source stanzas and spell out sung refrains for recitation. The Vishnu aarti includes the traditional “तेरा तुझको अर्पण” verse documented by [Vermont Mandir](https://vermontmandir.org/aarti/om-jai-jagdish-hare/).
 - The jap counter stores each mantra’s current target and count. Resetting a mala retains the repetitions in daily and lifetime history. Completed meditation sessions appear in the same history.

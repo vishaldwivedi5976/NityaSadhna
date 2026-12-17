@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-export type Tab = "home" | "jap" | "aarti" | "dhyan";
+export type Tab = "home" | "mandir" | "jap" | "aarti" | "dhyan";
 export type Page =
   | Tab
   | "mantra"

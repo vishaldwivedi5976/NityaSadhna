@@ -285,7 +285,7 @@ export function History() {
             </Txt>
             {Object.entries(data.history[date] ?? {}).map(([id, n]) => (
               <Txt key={id}>
-                {byMantra[id]?.category[lang] ?? id} · {n} {t("जप", "chants")}
+                {byMantra[id]?.category[lang] ?? deities[id]?.name[lang] ?? id} · {n} {t("जप", "chants")}
               </Txt>
             ))}
             {data.sessions

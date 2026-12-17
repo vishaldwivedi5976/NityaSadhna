@@ -1,5 +1,7 @@
 # NityaSadhna artwork
 
+The three empty shrine backgrounds in `mandir/` were generated for My Mandir using ImageGen. The app places existing deity portraits and animated offerings made from transparent WebP cutouts. ImageGen also created the eight ritual objects, garland and individual flowers used over them. The bell, conch and aarti sounds are original synthesized PCM audio.
+
 The supplied golden Om, bells, rudraksha mala and lotus diya logo is used throughout the app. `app-icon.png` is the opaque 1024 px app icon and favicon source. `brand-mark.png` is the 192 px header and web touch icon. `logo-inset.png` centers the 544 px artwork on a transparent 1024 px canvas for splash screens.
 
 The Android launcher uses `android-icon-foreground.png`, a circular 648 px rendition of `app-icon.png` centered on a transparent 1024 px canvas. The gold adaptive icon background forms the outer rim.

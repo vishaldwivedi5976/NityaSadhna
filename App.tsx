@@ -13,6 +13,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import { LinearGradient } from "expo-linear-gradient";
 import { Home } from "./src/screens/Home";
+import { Mandir } from "./src/screens/Mandir";
 import { Library, Detail, DevotionalReader } from "./src/screens/Library";
 import { CounterScreen, Meditation } from "./src/screens/Practice";
 import { History, Settings, WeekScreen } from "./src/screens/Personal";
@@ -32,32 +33,27 @@ function BrandMark({ size }: { size: number }) {
 }
 const tabs = [
   { id: "home", hi: "मुखपृष्ठ", en: "Home", icon: "home" },
-  { id: "jap", hi: "मंत्र जप", en: "Mantra Jap", icon: "jap" },
-  { id: "aarti", hi: "आरती संग्रह", en: "Aarti Sangrah", icon: "aarti" },
+  { id: "mandir", hi: "मंदिर", en: "Mandir", icon: "mandir" },
+  { id: "jap", hi: "जप", en: "Jap", icon: "jap" },
+  { id: "aarti", hi: "आरती", en: "Aarti", icon: "aarti" },
   { id: "dhyan", hi: "ध्यान", en: "Dhyan", icon: "lotus" },
 ] as const;
-const bottomTabs = [
-  ...tabs,
-  { id: "settings", hi: "प्रोफ़ाइल", en: "Profile", icon: "user" },
-] as const;
-type BottomTab = (typeof bottomTabs)[number]["id"];
 const first: Route[] = [{ page: "home" }];
 function Tabs({
   active,
   select,
   bottom,
-}: (
-  | { active: Tab; select: (t: Tab) => void; bottom?: false }
-  | { active: BottomTab; select: (t: BottomTab) => void; bottom: true }
-)) {
+}: {
+  active: Tab | null;
+  select: (tab: Tab) => void;
+  bottom?: boolean;
+}) {
   const { lang } = useStore();
-  const { width, fontScale } = useWindowDimensions();
-  const shortLabels = bottom && lang === "en" && width / fontScale < 430;
   return (
     <View
       style={[row, { gap: bottom ? 0 : 7, justifyContent: "space-around" }]}
     >
-      {(bottom ? bottomTabs : tabs).map((tab) => {
+      {tabs.map((tab) => {
         const on = active === tab.id,
           color = bottom
             ? on
@@ -71,10 +67,7 @@ function Tabs({
             key={tab.id}
             selected={on}
             label={tab[lang]}
-            onPress={() => {
-              if (bottom) select(tab.id);
-              else if (tab.id !== "settings") select(tab.id);
-            }}
+            onPress={() => select(tab.id)}
             style={{
               flex: bottom ? 1 : undefined,
               alignItems: "center",
@@ -100,11 +93,7 @@ function Tabs({
               bold={on}
               lines={bottom ? 1 : undefined}
             >
-              {shortLabels && tab.id === "aarti"
-                ? "Aarti"
-                : shortLabels && tab.id === "jap"
-                  ? "Jap"
-                  : tab[lang]}
+              {tab[lang]}
             </Txt>
           </Tap>
         );
@@ -123,6 +112,13 @@ function Shell() {
   const active = ([...stack]
     .reverse()
     .find((r) => tabs.some((tab) => r.page === tab.id))?.page ?? "home") as Tab;
+  const profileIndex = stack.findIndex((r) => r.page === "settings");
+  const activeTab =
+    profileIndex !== -1
+      ? null
+      : route.page === "counter" && active === "mandir"
+        ? "jap"
+        : active;
   const change = (next: Route[]) => {
     setStack(next);
     if (Platform.OS === "web")
@@ -205,6 +201,8 @@ function Shell() {
     switch (route.page) {
       case "home":
         return <Home />;
+      case "mandir":
+        return <Mandir />;
       case "jap":
       case "aarti":
       case "dhyan":
@@ -323,21 +321,18 @@ function Shell() {
                   </Txt>
                 </View>
               </Tap>
-              {wide && <Tabs active={active} select={select} />}
-              <View style={[row, { gap: 8 }]}>
-                <Round
-                  dark
-                  icon="heart"
-                  label={t("मेरे प्रिय", "Favorites")}
-                  onPress={() => go("favorites")}
-                />
-                <Round
-                  dark
-                  icon="bell"
-                  label={t("स्मरण और सेटिंग्स", "Reminders and settings")}
-                  onPress={() => go("settings")}
-                />
-              </View>
+              {wide && <Tabs active={activeTab} select={select} />}
+              <Round
+                dark
+                icon="user"
+                label={t("प्रोफ़ाइल", "Profile")}
+                onPress={() => {
+                  if (route.page === "settings")
+                    scroller.current?.scrollTo({ y: 0, animated: true });
+                  else if (profileIndex !== -1) change(stack.slice(0, profileIndex + 1));
+                  else go("settings");
+                }}
+              />
             </View>
           </View>
         </SafeAreaView>
@@ -360,9 +355,9 @@ function Shell() {
             ref={scroller}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
-              paddingHorizontal: wide ? 42 : 16,
-              paddingTop: wide ? 26 : 18,
-              paddingBottom: 32,
+              paddingHorizontal: wide ? 42 : route.page === "mandir" ? 8 : 16,
+              paddingTop: route.page === "mandir" ? 8 : wide ? 26 : 18,
+              paddingBottom: route.page === "mandir" ? 10 : 32,
               width: "100%",
               maxWidth: 1276,
               alignSelf: "center",
@@ -391,15 +386,7 @@ function Shell() {
               colors={["#742317", "#4f100d", "#350909"]}
               style={{ borderRadius: 22, borderWidth: 1, borderColor: C.gold, paddingHorizontal: 4 }}
             >
-              <Tabs
-                bottom
-                active={route.page === "settings" ? "settings" : active}
-                select={(tab) => {
-                  if (tab !== "settings") select(tab);
-                  else if (route.page !== "settings") change([...first, { page: "settings" }]);
-                  else scroller.current?.scrollTo({ y: 0, animated: true });
-                }}
-              />
+              <Tabs bottom active={activeTab} select={select} />
             </LinearGradient>
           </SafeAreaView>
         )}
