@@ -8,8 +8,21 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import Svg, {
+  Circle,
+  Defs,
+  G,
+  LinearGradient as Gold,
+  Path,
+  Stop,
+} from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { portraits, backdrops, getMandir } from "../data/mandir";
+import {
+  deityGroups,
+  backdrops,
+  getMandir,
+  findPortrait,
+} from "../data/mandir";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNav } from "../services/routes";
 import { useStore } from "../services/state";
@@ -28,16 +41,114 @@ function SectionTitle({ children }: { children: string }) {
     <View
       style={[
         row,
-        { gap: 7, marginHorizontal: 4, marginTop: 5, marginBottom: 3 },
+        {
+          gap: 7,
+          marginHorizontal: 4,
+          marginTop: 5,
+          marginBottom: 3,
+          borderBottomColor: "#dbb77d",
+          borderBottomWidth: StyleSheet.hairlineWidth,
+        },
       ]}
     >
       <Icon name="lotus" size={16} color="#a56017" />
-      <Txt serif inline size={16} style={{ flexShrink: 1 }}>
+      <Txt serif size={16} style={{ flex: 1 }}>
         {children}
       </Txt>
-      <View style={{ flex: 1, height: 1, backgroundColor: "#cb924e" }} />
       <Icon name="lotus" size={16} color="#a56017" />
     </View>
+  );
+}
+
+function SelectionCard({
+  item,
+  active,
+  onPress,
+  isScene = false,
+  compact = false,
+}: {
+  item: (typeof backdrops)[number];
+  active: boolean;
+  onPress: () => void;
+  isScene?: boolean;
+  compact?: boolean;
+}) {
+  const { lang } = useStore();
+  const label = item.name[lang];
+  return (
+    <Tap
+      label={label}
+      selected={active}
+      onPress={onPress}
+      style={{
+        flexGrow: 1,
+        borderRadius: 11,
+        borderWidth: active ? 2 : 1,
+        borderColor: active ? "#ffb324" : "#b97d32",
+        backgroundColor: active ? "#ffcf64" : isScene ? "#dfbf93" : "#39190e",
+        ...(active && {
+          shadowColor: "#e78b00",
+          shadowRadius: 5,
+          shadowOpacity: 0.75,
+          shadowOffset: { width: 0, height: 1 },
+          elevation: 5,
+        }),
+      }}
+    >
+      <View style={{ borderRadius: 9, overflow: "hidden", flexGrow: 1 }}>
+        <View style={{ width: "100%", aspectRatio: isScene ? 1.38 : 1 }}>
+          <Image
+            source={item.image}
+            resizeMethod="resize"
+            style={{
+              position: "absolute",
+              width: "100%",
+              height: "100%",
+            }}
+          />
+        </View>
+        <LinearGradient
+          colors={
+            active
+              ? ["#ffe29a", "#e59b30", "#ffe493"]
+              : isScene
+                ? ["#f5dfbf", "#dfbf93"]
+                : ["#522917", "#2d110b"]
+          }
+          style={{
+            flexGrow: 1,
+            justifyContent: "center",
+            paddingVertical: isScene ? 3 : 2,
+            paddingHorizontal: 2,
+          }}
+        >
+          <Txt
+            size={isScene ? 13 : compact ? 11 : 12}
+            bold
+            color={isScene || active ? "#411b0b" : "#fff6dc"}
+            style={{ textAlign: "center", width: "100%" }}
+          >
+            {label}
+          </Txt>
+        </LinearGradient>
+      </View>
+      {active && (
+        <View
+          style={{
+            position: "absolute",
+            right: 3,
+            top: 3,
+            borderRadius: 14,
+            backgroundColor: "#481b0a",
+            borderWidth: 1,
+            borderColor: "#ffdc85",
+            padding: 2,
+          }}
+        >
+          <Icon name="check" color="white" size={compact ? 12 : 15} />
+        </View>
+      )}
+    </Tap>
   );
 }
 
@@ -55,129 +166,43 @@ function Customize({
   const [scene, setScene] = useState(backdrop);
   const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();
-  const short = height - insets.top - insets.bottom < 530;
-  const available = Math.min(560, width - insets.left - insets.right - 20);
+
+  const usableHeight = height - insets.top - insets.bottom;
+  const usableWidth = width - insets.left - insets.right;
+  const short = usableHeight / Math.max(1, fontScale) < 530;
+  const sideBySide = width > height && usableWidth >= 480;
+  const available = Math.min(sideBySide ? 880 : 560, usableWidth - 20);
+  const compact = available < 365 || usableHeight < 680 || fontScale > 1.2;
+  const sceneWidth = sideBySide ? Math.round(available * 0.32) : available - 20;
+  const cardWidth = Math.min(
+    Math.max(90, Math.floor((usableHeight - 177) * 1.2)),
+    Math.round(sceneWidth * (sideBySide ? 0.62 : 0.38)),
+  );
+  const sceneList = useRef<ScrollView>(null);
+  const revealScene = (id: string, animated: boolean) => {
+    const index = backdrops.findIndex((b) => b.id === id);
+    sceneList.current?.scrollTo({
+      x: Math.max(0, cardWidth * (index + 0.5) - sceneWidth / 2),
+      animated,
+    });
+  };
   const confirm = t("मंदिर में विराजित करें", "Set up my Mandir");
-  function grid(
-    items: typeof backdrops,
-    selected: string,
-    select: (id: string) => void,
-    isScene = false,
-  ) {
-    const columns = Math.max(
-      1,
-      Math.min(
-        isScene ? 3 : 4,
-        Math.floor((available - 16) / ((isScene ? 93 : 79) * fontScale)),
-      ),
-    );
-    return (
-      <View
-        style={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          justifyContent: "center",
-        }}
-      >
-        {items.map((item) => {
-          const active = selected === item.id;
-          return (
-            <View
-              key={item.id}
-              style={{ width: `${100 / columns}%`, padding: 4 }}
-            >
-              <Tap
-                label={item.name[lang]}
-                selected={active}
-                onPress={() => select(item.id)}
-                style={{
-                  flexGrow: 1,
-                  borderRadius: 11,
-                  borderWidth: 1.5,
-                  borderColor: active ? "#ffb324" : "#b97d32",
-                  backgroundColor: active
-                    ? "#ffcf64"
-                    : isScene
-                      ? "#dfbf93"
-                      : "#39190e",
-                  ...(active && {
-                    shadowColor: "#e78b00",
-                    shadowRadius: 5,
-                    shadowOpacity: 0.75,
-                    shadowOffset: { width: 0, height: 1 },
-                    elevation: 5,
-                  }),
-                }}
-              >
-                <View
-                  style={{ borderRadius: 9, overflow: "hidden", flexGrow: 1 }}
-                >
-                  <View style={{ width: "100%", aspectRatio: 1 }}>
-                    <Image
-                      source={item.image}
-                      style={{
-                        position: "absolute",
-                        width: "100%",
-                        height: "100%",
-                      }}
-                    />
-                  </View>
-                  <LinearGradient
-                    colors={
-                      active
-                        ? ["#ffe29a", "#e59b30", "#ffe493"]
-                        : isScene
-                          ? ["#f5dfbf", "#dfbf93"]
-                          : ["#522917", "#2d110b"]
-                    }
-                    style={{
-                      flexGrow: 1,
-                      justifyContent: "center",
-                      paddingVertical: isScene ? 3 : 2,
-                      paddingHorizontal: 1,
-                    }}
-                  >
-                    <Txt
-                      size={isScene ? 14 : 12}
-                      bold
-                      color={isScene || active ? "#411b0b" : "#fff6dc"}
-                      style={{ textAlign: "center", width: "100%" }}
-                    >
-                      {item.name[lang]}
-                    </Txt>
-                  </LinearGradient>
-                </View>
-                {active && (
-                  <View
-                    style={{
-                      position: "absolute",
-                      right: 3,
-                      top: 3,
-                      borderRadius: 14,
-                      backgroundColor: "#481b0a",
-                      borderWidth: 1,
-                      borderColor: "#ffdc85",
-                      padding: 2,
-                    }}
-                  >
-                    <Icon name="check" color="white" size={15} />
-                  </View>
-                )}
-              </Tap>
-            </View>
-          );
-        })}
-      </View>
-    );
-  }
   return (
-    <Modal transparent animationType="fade" onRequestClose={close}>
+    <Modal
+      statusBarTranslucent
+      navigationBarTranslucent
+      transparent
+      animationType="fade"
+      onRequestClose={close}
+    >
       <LinearGradient
         colors={["#260b04", "#62300e", "#301006"]}
         style={{
           flex: 1,
           alignItems: "center",
           paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
           paddingBottom: insets.bottom + 5,
         }}
       >
@@ -192,7 +217,7 @@ function Customize({
             row,
             {
               width: available,
-              minHeight: short ? 46 : 65,
+              minHeight: short ? 46 : compact ? 54 : 65,
               gap: 9,
               paddingHorizontal: 5,
             },
@@ -210,7 +235,7 @@ function Customize({
               color="#ffe5ac"
               style={{ lineHeight: 30 }}
             >
-              NityaSadhna
+              {short ? t("मंदिर सजाएँ", "Customize Mandir") : "NityaSadhna"}
             </Txt>
             {!short && (
               <Txt
@@ -265,22 +290,87 @@ function Customize({
           }}
         >
           <Corners ornate />
-          <ScrollView
-            style={{ flex: 1 }}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 5 }}
-          >
-            <Txt serif size={23} style={{ textAlign: "center" }}>
+
+          {!short && (
+            <Txt serif size={compact ? 19 : 23} style={{ textAlign: "center" }}>
               {t("मंदिर सजाएँ", "Customize Mandir")}
             </Txt>
+          )}
+          {!compact && (
             <Txt color="#955115" size={14} style={{ textAlign: "center" }}>
               {t("अपनी पूजा को दिव्य बनाएँ", "Create your sacred space")}
             </Txt>
-            <SectionTitle>{t("पूजा स्थल चुनें", "Choose your shrine")}</SectionTitle>
-            {grid(backdrops, scene, setScene, true)}
-            <SectionTitle>{t("इष्ट देवता चुनें", "Choose your deity")}</SectionTitle>
-            {grid(portraits, chosen, setChosen)}
-          </ScrollView>
+          )}
+          <View
+            style={{
+              flex: 1,
+              flexDirection: sideBySide ? "row" : "column",
+              gap: sideBySide ? 10 : 3,
+            }}
+          >
+            <View style={{ width: sceneWidth }}>
+              <SectionTitle>
+                {t("पूजा स्थल चुनें", "Choose your shrine")}
+              </SectionTitle>
+              <ScrollView
+                horizontal
+                ref={sceneList}
+                onContentSizeChange={() => revealScene(scene, false)}
+                showsHorizontalScrollIndicator={false}
+                style={{ flexGrow: 0 }}
+                contentContainerStyle={{ paddingVertical: 4 }}
+                decelerationRate="fast"
+                snapToInterval={cardWidth}
+              >
+                {backdrops.map((item) => (
+                  <View
+                    key={item.id}
+                    style={{ width: cardWidth, paddingHorizontal: 4 }}
+                  >
+                    <SelectionCard
+                      item={item}
+                      isScene
+                      active={scene === item.id}
+                      onPress={() => {
+                        setScene(item.id);
+                        revealScene(item.id, true);
+                      }}
+                    />
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+            <ScrollView
+              style={{
+                flex: 1,
+                borderColor: "#dbb77d",
+                borderTopWidth: sideBySide ? 0 : 1,
+              }}
+              contentContainerStyle={{ paddingBottom: 10 }}
+              showsVerticalScrollIndicator
+            >
+              {deityGroups.map((group) => (
+                <View key={group.title.en}>
+                  <SectionTitle>{group.title[lang]}</SectionTitle>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+                    {group.items.map((item) => (
+                      <View
+                        key={item.id}
+                        style={{ width: "25%", padding: compact ? 2.5 : 4 }}
+                      >
+                        <SelectionCard
+                          item={item}
+                          active={chosen === item.id}
+                          compact={compact}
+                          onPress={() => setChosen(item.id)}
+                        />
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+          </View>
           <View
             style={{
               alignItems: "center",
@@ -290,11 +380,12 @@ function Customize({
             }}
           >
             {!short && (
-              <Txt size={13} color="#884514" style={{ textAlign: "center" }}>
-                {t(
-                  "आपकी पसंद याद रखी जाएगी",
-                  "Your selection will be remembered",
-                )}
+              <Txt
+                size={13}
+                color="#884514"
+                style={{ width: "100%", textAlign: "center" }}
+              >
+                {t("चयनित", "Selected")} · {findPortrait(chosen)?.name[lang]}
               </Txt>
             )}
             <View style={[row, { width: "100%", maxWidth: 324, gap: 6 }]}>
@@ -310,7 +401,7 @@ function Customize({
                 }}
                 style={{
                   flex: 1,
-                  minHeight: 54,
+                  minHeight: short ? 46 : 54,
                   justifyContent: "center",
                 }}
               >
@@ -329,7 +420,7 @@ function Customize({
                     width: "100%",
                     textAlign: "center",
                     paddingHorizontal: 14,
-                    paddingVertical: 10,
+                    paddingVertical: short ? 6 : 10,
                   }}
                 >
                   {confirm}
@@ -403,6 +494,10 @@ export function Mandir() {
   const size = wide
     ? Math.min(540, available * 0.52, Math.max(280, space))
     : Math.min(available, 520);
+  const ornamentWidth = Math.min(
+    105,
+    Math.max(42, ((wide ? available - size - 20 : size) - 176 * fontScale) / 2),
+  );
   const diameter = wide
     ? Math.min(80, (available - size - 36) / 4 - 10)
     : Math.min(78, size * 0.185);
@@ -462,7 +557,7 @@ export function Mandir() {
       false,
       () => {
         stop();
-        go("counter", deity.id);
+        go("counter", deity.chantId);
       },
     ],
   ];
@@ -546,22 +641,21 @@ export function Mandir() {
             row,
             {
               justifyContent: "center",
-              gap: 12,
+              gap: 6,
               paddingVertical: wide ? 14 : 5,
             },
           ]}
         >
-          <Ornament />
+          <Ornament width={ornamentWidth} />
           <Txt
             serif
             size={wide ? 26 : 21}
             color={C.maroon}
-            style={{ textAlign: "center", flexShrink: 1 }}
-            inline
+            style={{ textAlign: "center", flex: 1 }}
           >
             {deity.name[lang]}
           </Txt>
-          <Ornament />
+          <Ornament width={ornamentWidth} mirrored />
         </View>
         <View
           style={{
@@ -654,26 +748,58 @@ export function Mandir() {
   );
 }
 
-function Ornament() {
+function Ornament({
+  width,
+  mirrored = false,
+}: {
+  width: number;
+  mirrored?: boolean;
+}) {
+  const gold = mirrored ? "mandirGoldRight" : "mandirGoldLeft";
   return (
-    <View style={[row, { gap: 5 }]}>
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          backgroundColor: "#b87527",
-          transform: [{ rotate: "45deg" }],
-        }}
-      />
-      <View style={{ width: 31, height: 1, backgroundColor: "#d1a66c" }} />
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          backgroundColor: "#b87527",
-          transform: [{ rotate: "45deg" }],
-        }}
-      />
+    <View
+      pointerEvents="none"
+      accessible={false}
+      style={{ transform: [{ scaleX: mirrored ? -1 : 1 }] }}
+    >
+      <Svg width={width} height={28} viewBox="0 0 100 28">
+        <Defs>
+          <Gold id={gold} x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0%" stopColor="#8f430e" />
+            <Stop offset="45%" stopColor="#f4bb4c" />
+            <Stop offset="100%" stopColor="#a4510d" />
+          </Gold>
+        </Defs>
+        <G
+          fill={`url(#${gold})`}
+          stroke="#a65d16"
+          strokeWidth={0.75}
+          strokeLinejoin="round"
+        >
+          <Path d="M2 14L7 11L12 14L7 17Z M14 14Q43 12.5 73 14Q43 15.5 14 14Z" />
+          <Path d="M19 14C33 14 33 5 45 7C38 9 37 15 19 14Z M19 14C33 14 33 23 45 21C38 19 37 13 19 14Z" />
+          <Path
+            d="M70 14C59 13 56 3 47 3C37 3 39 13 45 11C49 10 46 6 44 8 M70 14C59 15 56 25 47 25C37 25 39 15 45 17C49 18 46 22 44 20"
+            fill="none"
+            strokeWidth={1.25}
+            strokeLinecap="round"
+          />
+          <Path d="M62 14Q71 12 74 4Q77 13 69 14Q77 15 74 24Q71 16 62 14Z" />
+          <Circle cx={69} cy={14} r={2.4} fill="#872612" />
+          <Path d="M73 14Q74 5 85 3Q82 13 73 14Z M73 14Q74 23 85 25Q82 15 73 14Z" />
+          <Path
+            d="M74 14Q82 5 94 14Q82 23 74 14Z"
+            fill="#8d2715"
+            strokeWidth={1.35}
+          />
+          <Path
+            d="M78 14Q83 11 89 14Q83 17 78 14Z"
+            stroke="none"
+            fill="#ffce69"
+          />
+          <Circle cx={98} cy={14} r={1.45} />
+        </G>
+      </Svg>
     </View>
   );
 }

@@ -1,6 +1,11 @@
 # NityaSadhna artwork
 
-The three empty shrine backgrounds in `mandir/` were generated for My Mandir using ImageGen. The app places existing deity portraits and animated offerings made from transparent WebP cutouts. ImageGen also created the eight ritual objects, garland and individual flowers used over them. The bell, conch and aarti sounds are original synthesized PCM audio.
+The 32 local WebP portraits in `mandir/idols/` are original AI-generated depictions of traditional temple idols. They were made with ImageGen and separated into individual square files. The Ram Lalla image is inspired by the Ayodhya idol. These are artistic representations, not photographs taken at temples.
+
+The three empty shrine backgrounds in `mandir/` were generated for My Mandir using ImageGen. The app places existing deity portraits and animated offerings made from transparent WebP cutouts. ImageGen also created the eight ritual objects, garland and individual flowers used over them. The shrine uses offline 44.1 kHz PCM audio mixed from these [CC0](https://creativecommons.org/publicdomain/zero/1.0/) Freesound recordings.
+
+- Shankh combines [conch-middle-00](https://freesound.org/people/pbimal/sounds/570665/), [conch-rhymer-00](https://freesound.org/people/pbimal/sounds/570664/) and [conch-ending-00](https://freesound.org/people/pbimal/sounds/570666/) from pbimal, performed and recorded by Devraj Paudyal. The mix adjusts pitch, crossfades the breath and adds room reflections.
+- Bell and aarti use [Ghanta-Leather-Mallet](https://freesound.org/people/the_very_Real_Horst/sounds/274316/) by the_very_Real_Horst and [Brass Bell Store1](https://freesound.org/people/Joshua_van_Zyl/sounds/764906/) by Joshua_van_Zyl. Aarti also layers his [Brass Bell Long](https://freesound.org/people/Joshua_van_Zyl/sounds/764904/) in three four-second phrases. Both mixes adjust pitch, resonance and decay.
 
 The supplied golden Om, bells, rudraksha mala and lotus diya logo is used throughout the app. `app-icon.png` is the opaque 1024 px app icon and favicon source. `brand-mark.png` is the 192 px header and web touch icon. `logo-inset.png` centers the 544 px artwork on a transparent 1024 px canvas for splash screens.
 

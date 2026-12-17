@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Linking, Pressable, View, TextInput, Platform } from "react-native";
 import { byMantra, deities, week, meditations, aartis } from "../data/catalog";
+import { findPortrait } from "../data/mandir";
 import { dateKey, useStore } from "../services/state";
 import { useNav } from "../services/routes";
 import { scheduleReminder, removeReminder } from "../services/reminders";
@@ -285,7 +286,7 @@ export function History() {
             </Txt>
             {Object.entries(data.history[date] ?? {}).map(([id, n]) => (
               <Txt key={id}>
-                {byMantra[id]?.category[lang] ?? deities[id]?.name[lang] ?? id} · {n} {t("जप", "chants")}
+                {byMantra[id]?.category[lang] ?? findPortrait(id)?.name[lang] ?? id} · {n} {t("जप", "chants")}
               </Txt>
             ))}
             {data.sessions

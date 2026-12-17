@@ -8,13 +8,13 @@ import {
   AccessibilityInfo,
 } from "react-native";
 import Svg, { Circle } from "react-native-svg";
+import { findPortrait } from "../data/mandir";
 import { useChant } from "../services/useChant";
 import * as Speech from "expo-speech";
 import { setAudioModeAsync } from "expo-audio";
 import { usePlayer } from "../services/player";
 import {
   byMantra,
-  deities,
   durations,
   meditations,
   targets,
@@ -156,10 +156,11 @@ export function CounterScreen({ id }: { id: string }) {
   const { t, lang, update } = useStore(),
     { go } = useNav();
   // A shrine without a catalog mantra uses the deity's name for naam jap.
+  const portrait = findPortrait(id) ?? findPortrait("ganesha")!;
   const m = byMantra[id] ?? {
-    image: deities[id].image,
-    category: deities[id].name,
-    text: deities[id].name[lang],
+    image: portrait.image,
+    category: portrait.name,
+    text: portrait.name[lang],
   };
   const { counter: c, full, increment } = useChant(id);
   const [resetTo, setReset] = useState<number | null>(null),

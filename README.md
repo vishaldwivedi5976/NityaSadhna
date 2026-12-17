@@ -25,8 +25,8 @@ Run `(cd android && ./gradlew :app:assembleRelease :app:bundleRelease)` from the
 
 ## Practice and content
 
-- Open My Mandir from the Mandir tab or Paths of devotion on Home. Edit lets you choose one of 13 deity portraits and three shrine backgrounds. These preferences are stored on this device. Mala Jap opens the digital chant counter for the selected deity. Flowers, prasad, incense, the lamp and aarti belong to the current visit. Reset offerings clears them without changing your deity or background.
-- The bell, conch and 12-second aarti chimes are original synthesized sounds bundled with the app. Audio works offline. Leaving My Mandir stops playback.
+- Open My Mandir from the Mandir tab or Paths of devotion on Home. Customize Mandir offers 32 idol portraits in eight sections and three shrine backgrounds. Popular Deities links to the same forms as the category rows. Forms of the same deity share a chant counter. These preferences are stored on this device. Mala Jap opens the digital chant counter for the selected deity. Flowers, prasad, incense, the lamp and aarti belong to the current visit. Reset offerings clears them without changing your deity or background.
+- The bell, conch and 12-second aarti chimes are mixed from recorded instruments and bundled with the app. Audio works offline. Leaving My Mandir stops playback.
 - Home follows the device’s local weekday. The seven-day selector and weekly calendar let the reader explore other days.
 - The library contains 14 mantra categories, 12 Hindi aarti editions, 13 related chalisas and nine meditation practices. Mantras include transliteration and meanings. Aarti readings retain the source stanzas and spell out sung refrains for recitation. The Vishnu aarti includes the traditional “तेरा तुझको अर्पण” verse documented by [Vermont Mandir](https://vermontmandir.org/aarti/om-jai-jagdish-hare/).
 - The jap counter stores each mantra’s current target and count. Resetting a mala retains the repetitions in daily and lifetime history. Completed meditation sessions appear in the same history.

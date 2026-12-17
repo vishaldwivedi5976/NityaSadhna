@@ -248,31 +248,34 @@ function Flowers({
 export const aartiDuration = 12000;
 function AartiTray({ size, height }: { size: number; height: number }) {
   const phase = useMotion(aartiDuration, false);
+  // Keep the whole lamp in the lower half, even in a short shrine.
+  const lamp = Math.min(size * 0.23, height * 0.2);
+  const radius = height * 0.135;
   // Three clockwise rounds without tilting the lamp.
   const steps = Array.from({ length: 97 }, (_, i) => i / 96);
   const axis = (fn: (angle: number) => number) =>
     phase.interpolate({
       inputRange: steps,
       outputRange: steps.map(
-        (f) => size * 0.3 * fn(6 * Math.PI * f + Math.PI / 2),
+        (f) => radius * fn(6 * Math.PI * f + Math.PI / 2),
       ),
     });
   return (
     <Animated.View
       style={{
         position: "absolute",
-        left: size * 0.355,
-        top: height * 0.49 - size * 0.14,
+        left: (size - lamp) / 2,
+        top: height * 0.705 - lamp / 2,
         transform: [
           { translateX: axis(Math.cos) },
           { translateY: axis(Math.sin) },
         ],
       }}
     >
-      <View style={[fill, { top: -0.055 * size }]}>
-        <Glow size={size * 0.29} />
+      <View style={[fill, { top: -0.19 * lamp }]}>
+        <Glow size={lamp} />
       </View>
-      <PujaIcon kind="aarti" size={size * 0.29} />
+      <PujaIcon kind="aarti" size={lamp} />
     </Animated.View>
   );
 }
