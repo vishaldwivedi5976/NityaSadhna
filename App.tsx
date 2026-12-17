@@ -260,7 +260,7 @@ function Shell() {
   return (
     <NavContext.Provider value={{ go, select, tab: active, back }}>
       <View style={{ flex: 1, backgroundColor: C.bg, overflow: "hidden" }}>
-        <StatusBar barStyle="light-content" backgroundColor={C.maroon} />
+        {Platform.OS === "ios" && <StatusBar barStyle="light-content" />}
         <SafeAreaView
           edges={["top", "left", "right"]}
           style={{ backgroundColor: C.maroon }}

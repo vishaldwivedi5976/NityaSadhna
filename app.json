@@ -12,7 +12,8 @@
     },
     "android": {
       "package": "com.multicodegenius.nityasadhna",
-      "versionCode": 2,
+      "versionCode": 3,
+      "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#D99B38"
